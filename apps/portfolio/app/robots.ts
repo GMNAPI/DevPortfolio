@@ -1,14 +1,15 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+
+import { SITE_URL } from '@/shared/constants/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://devportfolio.dev';
-
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: ['/api/', '/_next/'],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

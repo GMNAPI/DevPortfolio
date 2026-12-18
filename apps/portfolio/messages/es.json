@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "{name} | {tagline}",
+    "title": "{name} | Full-Stack Developer · Symfony · React/Next.js · IA aplicada",
     "description": "Desarrollador full-stack (Symfony/PHP, React/Next.js) con 6+ años construyendo SaaS en producción: arquitecturas multi-tenant, APIs REST y soluciones de IA aplicada (RAG, OpenAI).",
     "ogImageAlt": "{name} - Portfolio Profesional",
     "keywords": [
@@ -76,16 +76,12 @@
         "detail": "Commits, PRs y actividad privada en GitHub"
       },
       "repositoriesAnalysed": {
-        "label": "Repositorios analizados",
-        "detail": "Portafolio privado entre SaaS, herramientas y documentación"
+        "label": "Repositorios propios",
+        "detail": "Repositorios propios (sin forks): SaaS, herramientas y pruebas técnicas"
       },
       "repositoriesActive": {
         "label": "Repositorios activos",
-        "detail": "Proyectos con mantenimiento y roadmap en curso"
-      },
-      "repositoriesWithStars": {
-        "label": "Repositorios con stars",
-        "detail": "Repos destacados con feedback de la comunidad"
+        "detail": "Con commits en los últimos 6 meses"
       },
       "accountCreated": {
         "label": "Cuenta creada",
@@ -193,9 +189,10 @@
     }
   },
   "skills": {
+    "viewDetails": "Ver detalles →",
     "eyebrow": "Stack principal",
     "title": "Habilidades técnicas",
-    "intro": "Panorama basado en el análisis de 35 repositorios privados y contribuciones recientes. Destaca tecnologías con mayor adopción, años de experiencia y foco actual en automatización inteligente.",
+    "intro": "Panorama basado en mis 75 repositorios de GitHub (privados y públicos) y en la actividad del último año. Destaca tecnologías con mayor adopción, años de experiencia y foco actual en automatización inteligente.",
     "languages": {
       "title": "Lenguajes más utilizados"
     },
@@ -208,11 +205,11 @@
     "stats": {
       "contributions": {
         "label": "Contribuciones anuales",
-        "value": "{count} commits y PRs privados"
+        "value": "{count} contribuciones (commits, PRs y revisiones)"
       },
       "activeRepositories": {
         "label": "Repositorios activos",
-        "value": "{count} repos en mantenimiento continuo"
+        "value": "{count} repos con actividad en los últimos 6 meses"
       }
     },
     "experienceLabel": "{years}+ años",
@@ -238,7 +235,7 @@
             "keywords": ["Symfony", "Laravel", "OOP", "DDD"]
           },
           {
-            "name": "Symfony 7",
+            "name": "Symfony",
             "description": "Framework estrella para APIs y backoffice multi-tenant.",
             "usagePercentage": 31,
             "experienceYears": 5,
@@ -278,7 +275,7 @@
             "keywords": ["TypeScript", "ESNext", "monorepos"]
           },
           {
-            "name": "React 18/19",
+            "name": "React",
             "description": "SPA/SSR con hooks avanzados, Suspense y patrones RSC.",
             "usagePercentage": 20,
             "experienceYears": 5,
@@ -286,7 +283,7 @@
             "keywords": ["Hooks", "Context", "RSC", "RHF"]
           },
           {
-            "name": "Next.js 15",
+            "name": "Next.js",
             "description": "App Router, ISR y layouts anidados para portfolio y productos SaaS.",
             "usagePercentage": 14,
             "experienceYears": 4,
@@ -497,36 +494,44 @@
       }
     ],
     "summary": {
-      "totalRepositories": 35,
+      "totalRepositories": 75,
       "mainLanguagesShare": [
         {
           "language": "PHP",
-          "usagePercentage": 31.4
-        },
-        {
-          "language": "JavaScript",
-          "usagePercentage": 20
-        },
-        {
-          "language": "Twig",
-          "usagePercentage": 14.3
+          "usagePercentage": 29.3
         },
         {
           "language": "TypeScript",
-          "usagePercentage": 8.6
+          "usagePercentage": 18.7
+        },
+        {
+          "language": "JavaScript",
+          "usagePercentage": 12
         },
         {
           "language": "Python",
-          "usagePercentage": 2.9
+          "usagePercentage": 12
+        },
+        {
+          "language": "Twig",
+          "usagePercentage": 8
         }
       ],
-      "contributionsLastYear": 1706,
-      "activeRepositories": 9,
-      "repositoriesWithStars": 3,
+      "contributionsLastYear": 3806,
+      "activeRepositories": 34,
       "accountCreatedAt": "2024-04-22"
     }
   },
   "projects": {
+    "detailPage": {
+      "back": "← Volver al portfolio",
+      "preparingLabel": "Detalle en preparación",
+      "preparingText": "Estoy preparando una ficha completa con arquitectura, capturas y métricas clave de este proyecto. Mientras tanto, puedes pedirme una demo o más información.",
+      "privateTitle": "Acceso con invitación",
+      "privateText": "El código de este proyecto es privado. Puedes pedirme acceso o una demo por <link>LinkedIn</link>.",
+      "sourceTitle": "Código abierto",
+      "sourceText": "El código de este proyecto es público: <link>ver repositorio en GitHub</link>."
+    },
     "details": {
       "devfreelancer-client-tracker": {
         "sections": [

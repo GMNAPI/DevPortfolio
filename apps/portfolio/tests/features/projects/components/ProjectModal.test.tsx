@@ -109,4 +109,20 @@ describe('ProjectModal', () => {
       expect(onClose).toHaveBeenCalledOnce();
     });
   });
+
+  describe('private repository notice', () => {
+    it('is hidden when the project has a public GitHub repository', () => {
+      renderModal();
+      expect(screen.queryByText(/Repositorio privado/i)).not.toBeInTheDocument();
+    });
+
+    it('is shown when the project has no GitHub repository', () => {
+      const privateProject = new Project({
+        ...testProject.toJSON(),
+        links: { demo: 'https://demo.example.com' },
+      });
+      renderModal(privateProject);
+      expect(screen.getByText(/Repositorio privado/i)).toBeInTheDocument();
+    });
+  });
 });

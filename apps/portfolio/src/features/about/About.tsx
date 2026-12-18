@@ -49,11 +49,6 @@ export function About() {
       detail: tAbout('stats.repositoriesActive.detail'),
     },
     {
-      label: tAbout('stats.repositoriesWithStars.label'),
-      value: skillsSummary.repositoriesWithStars.toLocaleString(numberLocale),
-      detail: tAbout('stats.repositoriesWithStars.detail'),
-    },
-    {
       label: tAbout('stats.accountCreated.label'),
       value: formattedAccountCreatedAt,
       detail: tAbout('stats.accountCreated.detail', {

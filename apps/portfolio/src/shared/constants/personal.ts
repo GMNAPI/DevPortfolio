@@ -102,14 +102,6 @@ export const focusAreas = [
 ] as const;
 
 /**
- * Years of Experience
- */
-export const experience = {
-  totalYears: 6,
-  startYear: 2019,
-} as const;
-
-/**
  * Main Tech Stack (for quick reference)
  */
 export const mainTechStack = {
@@ -118,15 +110,4 @@ export const mainTechStack = {
   databases: ['MySQL', 'PostgreSQL', 'MongoDB', 'MariaDB'],
   devops: ['Docker', 'GitHub Actions', 'AWS', 'VPS'],
   other: ['API Platform', 'REST APIs', 'ElasticSearch'],
-} as const;
-
-/**
- * Quick Stats (para About section)
- */
-export const quickStats = {
-  projectsCompleted: 35,
-  yearsExperience: 6,
-  technologiesUsed: 20,
-  contributionsLastYear: 1706,
-  repositoriesContributed: 9,
 } as const;

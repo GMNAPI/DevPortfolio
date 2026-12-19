@@ -140,12 +140,18 @@ describe('Projects Section', () => {
       }
     });
 
-    it('should render private repository notice in modal', () => {
+    it('should render private repository notice only for projects without public repo', () => {
       renderProjects();
-      const articles = screen.getAllByRole('article');
-      fireEvent.click(articles[0]);
-      const notices = screen.getAllByText(/repositorio privado/i);
-      expect(notices.length).toBeGreaterThan(0);
+      // GestionoMiNegocio has no public GitHub link → notice shown
+      fireEvent.click(screen.getByRole('article', { name: /gestionominegocio/i }));
+      expect(screen.getAllByText(/repositorio privado/i).length).toBeGreaterThan(0);
+    });
+
+    it('should not render private repository notice for public repos', () => {
+      renderProjects();
+      // DevFreelancer Tracker links to a public GitHub repository
+      fireEvent.click(screen.getByRole('article', { name: /devfreelancer/i }));
+      expect(screen.queryByText(/repositorio privado/i)).not.toBeInTheDocument();
     });
 
     it('should render detail link in modal', () => {

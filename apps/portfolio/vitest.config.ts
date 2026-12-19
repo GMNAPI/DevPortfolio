@@ -28,9 +28,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      // Specific aliases first: '@' would otherwise swallow '@/app/*' and '@/tests/*'
       '@/app': path.resolve(__dirname, './app'),
       '@/tests': path.resolve(__dirname, './tests'),
+      '@': path.resolve(__dirname, './src'),
     },
   },
 });

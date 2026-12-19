@@ -117,8 +117,8 @@
           "role": "Especialista de Programa (Backend)",
           "company": "Vita Liber S.L.U.",
           "period": {
-            "start": "2020",
-            "end": "2025"
+            "start": "2021",
+            "end": "Actualidad"
           },
           "headline": "Modernización de un sistema legacy a una arquitectura backend con PHP/Symfony; desarrollo y mantenimiento de APIs REST y servicios core.",
           "achievements": [
@@ -583,7 +583,7 @@
           },
           {
             "heading": "Ingeniería",
-            "body": "Contenedorización con Docker, CI con GitHub Actions y API REST. ~31.000 líneas de código entre la app GMN y el microservicio de compliance, que cuenta con 33 endpoints REST y 27 ficheros de test."
+            "body": "Contenedorización con Docker, CI con GitHub Actions y API REST. ~31.000 líneas de código entre la app GMN y el microservicio de compliance, que cuenta con 33 endpoints REST y 48 ficheros de test."
           }
         ],
         "metrics": [
@@ -593,11 +593,71 @@
           { "label": "Modelo de datos", "value": "Database-per-tenant" }
         ]
       },
+      "verifactugmn-compliance-microservice": {
+        "sections": [
+          {
+            "heading": "Contexto",
+            "body": "El reglamento Veri*factu exige que el software de facturación en España genere por cada factura un registro encadenado, firmado y remitido a la AEAT. Separé ese requisito en un servicio propio para aislar la complejidad fiscal (certificados, firma, comunicación con la AEAT) de la aplicación de gestión multi-tenant."
+          },
+          {
+            "heading": "Flujo de registro",
+            "body": "La app envía la factura por API REST; el servicio calcula la huella encadenada SHA-256 con el registro anterior, firma el XML con XAdES-EPES, genera el QR tributario y lo encola. Un worker de Symfony Messenger lo envía por SOAP con mTLS y procesa la respuesta. Cada registro recorre una máquina de estados (DRAFT → ISSUING → SENT → ACK_OK / VOIDED) que hace los reintentos y las subsanaciones trazables."
+          },
+          {
+            "heading": "Certificados y seguridad",
+            "body": "Certificados FNMT por tenant en PKCS#12, firma con xmlseclibs y autenticación de la API mediante API key / JWT. Endpoint de salud separado para la monitorización."
+          },
+          {
+            "heading": "Formatos",
+            "body": "Además de Veri*factu (B2B), genera y firma Facturae 3.2 para la facturación a la Administración pública (B2G)."
+          },
+          {
+            "heading": "Calidad",
+            "body": "33 endpoints REST documentados y 48 ficheros de test con PHPUnit, incluida la verificación de la cadena de huellas y de la firma."
+          }
+        ],
+        "metrics": [
+          { "label": "Endpoints REST", "value": "33" },
+          { "label": "Ficheros de test", "value": "48" },
+          { "label": "Normativa", "value": "RD 1007/2023" },
+          { "label": "Versión", "value": "1.2.1" }
+        ]
+      },
+      "clicka-whatsapp-promotions": {
+        "sections": [
+          {
+            "heading": "Contexto",
+            "body": "Nació como piloto para un comercio local que quería vender sus promociones por WhatsApp sin gestionar una tienda online, y evolucionó a una plataforma multi-comercio en la que muchos negocios publican en su propio Canal desde un único número central. El flujo original del piloto sigue funcionando intacto."
+          },
+          {
+            "heading": "Publicación con confirmación",
+            "body": "El comercio envía una foto con título, descripción, stock y precio. El bot parsea el texto, crea el enlace de pago en MONEI, devuelve una vista previa y solo publica en el Canal tras un SÍ explícito; si la publicación directa falla, cae a un modo asistido. Mensajes inválidos reciben ayuda de formato y no hay envíos 1:1 a clientes finales."
+          },
+          {
+            "heading": "Alta y multi-tenancy",
+            "body": "Alta por QR con un asistente conversacional de seis pasos (nombre, dirección, responsable, DNI/NIE/CIF, email, IBAN) con validación de letra de control, sesiones persistentes que sobreviven a redespliegues y estados de comercio (pendiente de canal → activo → baja). Un router clasifica cada mensaje entrante por remitente y lo dirige al flujo que corresponde."
+          },
+          {
+            "heading": "Pagos y liquidaciones",
+            "body": "Los cobros se crean en una cuenta MONEI central con referencia por comercio; el webhook verifica la firma HMAC-SHA256 y actualiza los pagos de forma idempotente. Desde el panel se cierra cada período y se genera una liquidación por comercio (bruto menos comisión) que se marca como pagada al transferir."
+          },
+          {
+            "heading": "Ingeniería",
+            "body": "Integración de mensajería detrás de un protocolo común con dos implementaciones intercambiables (WhatsApp Cloud API de Meta y Evolution API), panel SPA en React + TypeScript, despliegue en Railway y 117 ficheros de test con pytest."
+          }
+        ],
+        "metrics": [
+          { "label": "Ficheros de test", "value": "117" },
+          { "label": "Stack", "value": "FastAPI · React" },
+          { "label": "Pagos", "value": "MONEI" },
+          { "label": "Versión", "value": "v0.13.0" }
+        ]
+      },
       "llarjove-rag-chatbot": {
         "sections": [
           {
             "heading": "Contexto",
-            "body": "Asistente conversacional para jóvenes de 18 a 35 años en Cataluña que buscan vivienda: ayudas disponibles (Bono Alquiler Joven, ayudas de la Generalitat y municipales), derechos como inquilino (LAU, fianza, actualizaciones de alquiler) y recursos activos con sus plazos (Borsa Jove, HPO). Desplegado en producción en Railway con repositorio público."
+            "body": "Asistente conversacional para jóvenes de 18 a 35 años en Cataluña que buscan vivienda: ayudas disponibles (Bono Alquiler Joven, ayudas de la Generalitat y municipales), derechos como inquilino (LAU, fianza, actualizaciones de alquiler) y recursos activos con sus plazos (Borsa Jove, HPO). Repositorio público; desplegado en Railway (demo disponible bajo petición)."
           },
           {
             "heading": "Pipeline RAG",
@@ -621,6 +681,36 @@
           { "label": "Frontend", "value": "React 19 + Vite" },
           { "label": "Tests frontend", "value": "59" },
           { "label": "Despliegue", "value": "Railway" }
+        ]
+      },
+      "legalbot-rag": {
+        "sections": [
+          {
+            "heading": "Contexto",
+            "body": "En un dominio legal, una respuesta sin fuente no sirve. El objetivo era un asistente que respondiera en lenguaje claro sobre alquiler y comunidades de propietarios, pero siempre anclado al artículo concreto de la ley."
+          },
+          {
+            "heading": "Ingesta",
+            "body": "Los textos legales se trocean por artículo (no en ventanas fijas de tokens) para que cada fragmento sea una unidad citable, se vectorizan con text-embedding-3-small y se cargan en Chroma; también hay un vector store local precargado para ejecutar sin Docker."
+          },
+          {
+            "heading": "Consulta",
+            "body": "Cada pregunta se vectoriza, se recuperan los artículos más similares, se reordenan y se construye el prompt con ese contexto. GPT-4 genera la respuesta con las citas y un nivel de confianza."
+          },
+          {
+            "heading": "Guardrails",
+            "body": "Las citas de la respuesta se validan contra el contexto recuperado; si una pregunta no está cubierta (por ejemplo, impuestos autonómicos), el sistema lo dice explícitamente en lugar de alucinar."
+          },
+          {
+            "heading": "API",
+            "body": "Endpoint de chat en Fastify + TypeScript que devuelve respuesta, fuentes (artículo, ley y extracto) y confianza, con colección de Postman para pruebas."
+          }
+        ],
+        "metrics": [
+          { "label": "Leyes", "value": "LAU · LPH" },
+          { "label": "Chunking", "value": "Por artículo" },
+          { "label": "Vector store", "value": "Chroma" },
+          { "label": "Citas", "value": "Validadas" }
         ]
       },
       "vitaliber-crm-erp-v2": {
@@ -773,15 +863,57 @@
           "Multi-tenant"
         ],
         "links": {
-          "demo": "https://gestionominegocio.com/"
+          "demo": "https://gestionominegocio.es/"
         },
         "categoryId": "facturacion-compliance",
         "imageUrl": "/images/projects/gestiono-mi-negocio.webp"
       },
       {
+        "id": "verifactugmn-compliance-microservice",
+        "title": "VerifacturGMN — Microservicio de cumplimiento Veri*factu/AEAT",
+        "description": "Microservicio independiente que registra ante la AEAT las facturas emitidas desde GestionoMiNegocio según el reglamento Veri*factu (Ley Antifraude, RD 1007/2023): huella encadenada SHA-256, firma XAdES-EPES con certificados FNMT (PKCS#12), QR tributario y envío SOAP con mTLS, procesado de forma asíncrona con Symfony Messenger. Cubre facturas completas y simplificadas (F1/F3), rectificativas, anulaciones y subsanaciones con una máquina de estados por registro, y genera Facturae 3.2 para la Administración pública. Integrado en GMN como su servicio de compliance.",
+        "tech": [
+          "Symfony 7.3",
+          "PHP 8.2",
+          "Doctrine ORM",
+          "Symfony Messenger",
+          "XAdES-EPES",
+          "SOAP / mTLS",
+          "Veri*factu/AEAT",
+          "Facturae 3.2",
+          "JWT",
+          "PHPUnit",
+          "Docker"
+        ],
+        "links": {},
+        "categoryId": "facturacion-compliance"
+      },
+      {
+        "id": "clicka-whatsapp-promotions",
+        "title": "Clicka — Plataforma de promociones por WhatsApp para comercios",
+        "description": "Plataforma multi-comercio en marca blanca: cada comercio se da de alta con un QR y un asistente conversacional de WhatsApp, recibe su propio Canal y publica promociones enviando una foto. El bot interpreta el texto, genera el enlace de pago con MONEI, muestra una vista previa y publica en el Canal tras la confirmación del comercio. Incluye web pública, panel de administración en React con KPIs, cobros centralizados con webhooks firmados y liquidación periódica por comercio. Backend FastAPI + SQLite, agnóstico del proveedor de mensajería. En producción en clicka.cat.",
+        "tech": [
+          "Python",
+          "FastAPI",
+          "SQLite",
+          "React",
+          "TypeScript",
+          "WhatsApp Cloud API",
+          "Evolution API",
+          "MONEI",
+          "Webhooks",
+          "pytest",
+          "Railway"
+        ],
+        "links": {
+          "demo": "https://clicka.cat/"
+        },
+        "categoryId": "gestion-servicios"
+      },
+      {
         "id": "llarjove-rag-chatbot",
         "title": "LlarJove — Asistente RAG de vivienda para jóvenes",
-        "description": "Chatbot RAG que ayuda a jóvenes de 18-35 años en Cataluña a encontrar vivienda: ayudas (Bono Alquiler Joven, Generalitat, municipales), derechos como inquilino (LAU) y recursos activos con plazos. Pipeline RAG completo sobre fuentes oficiales: ingesta y chunking de documentos, embeddings con búsqueda semántica y reranking, y generación con GPT-4 que responde citando fuentes y con nivel de confianza. Backend Fastify + TypeScript y frontend React 19 + Vite con design system propio. Desplegado en producción en Railway.",
+        "description": "Chatbot RAG que ayuda a jóvenes de 18-35 años en Cataluña a encontrar vivienda: ayudas (Bono Alquiler Joven, Generalitat, municipales), derechos como inquilino (LAU) y recursos activos con plazos. Pipeline RAG completo sobre fuentes oficiales: ingesta y chunking de documentos, embeddings con búsqueda semántica y reranking, y generación con GPT-4 que responde citando fuentes y con nivel de confianza. Backend Fastify + TypeScript y frontend React 19 + Vite con design system propio. Repositorio público; demo disponible bajo petición.",
         "tech": [
           "TypeScript",
           "Node.js",
@@ -795,8 +927,25 @@
           "Railway"
         ],
         "links": {
-          "github": "https://github.com/GMNAPI/llarjove",
-          "demo": "https://llarjove-production.up.railway.app/"
+          "github": "https://github.com/GMNAPI/llarjove"
+        },
+        "categoryId": "ia-chatbots"
+      },
+      {
+        "id": "legalbot-rag",
+        "title": "LegalBot RAG — Asistente de derecho inmobiliario con citas obligatorias",
+        "description": "Sistema RAG que responde preguntas sobre derecho inmobiliario español (LAU y Ley de Propiedad Horizontal) citando siempre el artículo y la ley de origen. Chunking semántico por artículo en lugar de por tokens para preservar la estructura legal, embeddings de OpenAI con búsqueda en Chroma y reranking, generación con GPT-4 y validación posterior de que cada cita existe en el contexto recuperado. Si la pregunta queda fuera del corpus, responde que no tiene información en lugar de inventar. API Fastify + TypeScript con repositorio público.",
+        "tech": [
+          "TypeScript",
+          "Node.js",
+          "Fastify",
+          "RAG",
+          "OpenAI GPT-4",
+          "OpenAI Embeddings",
+          "ChromaDB"
+        ],
+        "links": {
+          "github": "https://github.com/GMNAPI/legalbot-rag"
         },
         "categoryId": "ia-chatbots"
       },

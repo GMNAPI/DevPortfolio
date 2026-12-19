@@ -117,8 +117,8 @@
           "role": "Program Specialist (Backend)",
           "company": "Vita Liber S.L.U.",
           "period": {
-            "start": "2020",
-            "end": "2025"
+            "start": "2021",
+            "end": "Present"
           },
           "headline": "Modernized a legacy system into a backend architecture with PHP/Symfony; developed and maintained REST APIs and core services.",
           "achievements": [
@@ -583,7 +583,7 @@
           },
           {
             "heading": "Engineering",
-            "body": "Docker containerization, CI on GitHub Actions and a REST API. ~31,000 lines of code across the GMN app and the compliance microservice, which has 33 REST endpoints and 27 test files."
+            "body": "Docker containerization, CI on GitHub Actions and a REST API. ~31,000 lines of code across the GMN app and the compliance microservice, which has 33 REST endpoints and 48 test files."
           }
         ],
         "metrics": [
@@ -593,11 +593,71 @@
           { "label": "Data model", "value": "Database-per-tenant" }
         ]
       },
+      "verifactugmn-compliance-microservice": {
+        "sections": [
+          {
+            "heading": "Context",
+            "body": "The Veri*factu regulation requires invoicing software in Spain to produce, for every invoice, a chained, signed record submitted to the AEAT. I split that requirement into its own service to isolate the tax complexity (certificates, signing, AEAT communication) from the multi-tenant management app."
+          },
+          {
+            "heading": "Registration flow",
+            "body": "The app sends the invoice through a REST API; the service computes the chained SHA-256 fingerprint against the previous record, signs the XML with XAdES-EPES, generates the tax QR code and queues it. A Symfony Messenger worker submits it over SOAP with mTLS and processes the response. Each record moves through a state machine (DRAFT → ISSUING → SENT → ACK_OK / VOIDED) that makes retries and amendments traceable."
+          },
+          {
+            "heading": "Certificates and security",
+            "body": "Per-tenant FNMT certificates in PKCS#12, signing with xmlseclibs and API authentication via API key / JWT. A separate health endpoint for monitoring."
+          },
+          {
+            "heading": "Formats",
+            "body": "Besides Veri*factu (B2B), it generates and signs Facturae 3.2 for invoicing public administrations (B2G)."
+          },
+          {
+            "heading": "Quality",
+            "body": "33 documented REST endpoints and 48 PHPUnit test files, including verification of the fingerprint chain and the signature."
+          }
+        ],
+        "metrics": [
+          { "label": "REST endpoints", "value": "33" },
+          { "label": "Test files", "value": "48" },
+          { "label": "Regulation", "value": "RD 1007/2023" },
+          { "label": "Version", "value": "1.2.1" }
+        ]
+      },
+      "clicka-whatsapp-promotions": {
+        "sections": [
+          {
+            "heading": "Context",
+            "body": "It started as a pilot for a local shop that wanted to sell its promotions over WhatsApp without running an online store, and grew into a multi-merchant platform where many businesses post to their own Channel from a single central number. The original pilot flow still works unchanged."
+          },
+          {
+            "heading": "Publishing with confirmation",
+            "body": "The shop sends a photo with title, description, stock and price. The bot parses the text, creates the MONEI payment link, returns a preview and only posts to the Channel after an explicit YES; if direct posting fails it falls back to an assisted mode. Invalid messages get formatting help and there are no 1:1 messages to end customers."
+          },
+          {
+            "heading": "Onboarding and multi-tenancy",
+            "body": "QR sign-up with a six-step conversational assistant (name, address, contact person, Spanish tax ID, email, IBAN) with check-digit validation, persistent sessions that survive redeploys and merchant states (pending channel → active → closed). A router classifies every incoming message by sender and sends it to the right flow."
+          },
+          {
+            "heading": "Payments and payouts",
+            "body": "Payments are created on a central MONEI account with a per-merchant reference; the webhook verifies the HMAC-SHA256 signature and updates payments idempotently. From the panel each period is closed and a payout per merchant (gross minus commission) is generated and marked as paid once transferred."
+          },
+          {
+            "heading": "Engineering",
+            "body": "Messaging integration behind a common protocol with two interchangeable implementations (Meta WhatsApp Cloud API and Evolution API), React + TypeScript SPA panel, deployment on Railway and 117 pytest test files."
+          }
+        ],
+        "metrics": [
+          { "label": "Test files", "value": "117" },
+          { "label": "Stack", "value": "FastAPI · React" },
+          { "label": "Payments", "value": "MONEI" },
+          { "label": "Version", "value": "v0.13.0" }
+        ]
+      },
       "llarjove-rag-chatbot": {
         "sections": [
           {
             "heading": "Context",
-            "body": "Conversational assistant for young people aged 18-35 in Catalonia looking for housing: available aid (Bono Alquiler Joven, regional and municipal grants), tenant rights (LAU, deposits, rent updates) and active programs with their deadlines (Borsa Jove, HPO). Deployed in production on Railway with a public repository."
+            "body": "Conversational assistant for young people aged 18-35 in Catalonia looking for housing: available aid (Bono Alquiler Joven, regional and municipal grants), tenant rights (LAU, deposits, rent updates) and active programs with their deadlines (Borsa Jove, HPO). Public repository; deployed on Railway (demo available on request)."
           },
           {
             "heading": "RAG pipeline",
@@ -621,6 +681,36 @@
           { "label": "Frontend", "value": "React 19 + Vite" },
           { "label": "Frontend tests", "value": "59" },
           { "label": "Deployment", "value": "Railway" }
+        ]
+      },
+      "legalbot-rag": {
+        "sections": [
+          {
+            "heading": "Context",
+            "body": "In a legal domain, an answer without a source is useless. The goal was an assistant that answers in plain language about renting and homeowners associations, but always anchored to the specific article of the law."
+          },
+          {
+            "heading": "Ingestion",
+            "body": "Legal texts are split by article (not fixed token windows) so each chunk is a citable unit, embedded with text-embedding-3-small and loaded into Chroma; a preloaded local vector store also allows running without Docker."
+          },
+          {
+            "heading": "Query",
+            "body": "Each question is embedded, the most similar articles are retrieved and reranked, and the prompt is built with that context. GPT-4 generates the answer with citations and a confidence level."
+          },
+          {
+            "heading": "Guardrails",
+            "body": "Citations in the answer are validated against the retrieved context; when a question is not covered (for example, regional taxes) the system says so explicitly instead of hallucinating."
+          },
+          {
+            "heading": "API",
+            "body": "Fastify + TypeScript chat endpoint returning answer, sources (article, law and excerpt) and confidence, with a Postman collection for testing."
+          }
+        ],
+        "metrics": [
+          { "label": "Laws", "value": "LAU · LPH" },
+          { "label": "Chunking", "value": "By article" },
+          { "label": "Vector store", "value": "Chroma" },
+          { "label": "Citations", "value": "Validated" }
         ]
       },
       "vitaliber-crm-erp-v2": {
@@ -773,15 +863,57 @@
           "Multi-tenant"
         ],
         "links": {
-          "demo": "https://gestionominegocio.com/"
+          "demo": "https://gestionominegocio.es/"
         },
         "categoryId": "facturacion-compliance",
         "imageUrl": "/images/projects/gestiono-mi-negocio.webp"
       },
       {
+        "id": "verifactugmn-compliance-microservice",
+        "title": "VerifacturGMN — Veri*factu/AEAT compliance microservice",
+        "description": "Standalone microservice that registers invoices issued from GestionoMiNegocio with Spain's tax agency (AEAT) under the Veri*factu regulation (Anti-Fraud Law, RD 1007/2023): chained SHA-256 fingerprint, XAdES-EPES signature with FNMT certificates (PKCS#12), tax QR code and SOAP submission over mTLS, processed asynchronously with Symfony Messenger. Handles full and simplified invoices (F1/F3), corrective invoices, voids and amendments through a per-record state machine, and generates Facturae 3.2 for public-sector invoicing. Integrated into GMN as its compliance service.",
+        "tech": [
+          "Symfony 7.3",
+          "PHP 8.2",
+          "Doctrine ORM",
+          "Symfony Messenger",
+          "XAdES-EPES",
+          "SOAP / mTLS",
+          "Veri*factu/AEAT",
+          "Facturae 3.2",
+          "JWT",
+          "PHPUnit",
+          "Docker"
+        ],
+        "links": {},
+        "categoryId": "facturacion-compliance"
+      },
+      {
+        "id": "clicka-whatsapp-promotions",
+        "title": "Clicka — WhatsApp promotions platform for local shops",
+        "description": "White-label multi-merchant platform: each shop signs up with a QR code and a conversational WhatsApp assistant, gets its own Channel and publishes promotions by sending a photo. The bot parses the text, creates the MONEI payment link, shows a preview and posts to the Channel once the shop confirms. Includes a public website, a React admin panel with KPIs, centralized payments with signed webhooks and periodic per-merchant payouts. FastAPI + SQLite backend, messaging-provider agnostic. In production at clicka.cat.",
+        "tech": [
+          "Python",
+          "FastAPI",
+          "SQLite",
+          "React",
+          "TypeScript",
+          "WhatsApp Cloud API",
+          "Evolution API",
+          "MONEI",
+          "Webhooks",
+          "pytest",
+          "Railway"
+        ],
+        "links": {
+          "demo": "https://clicka.cat/"
+        },
+        "categoryId": "gestion-servicios"
+      },
+      {
         "id": "llarjove-rag-chatbot",
         "title": "LlarJove — RAG housing assistant for young people",
-        "description": "RAG chatbot that helps young people aged 18-35 in Catalonia find housing: available aid (Bono Alquiler Joven, regional and municipal grants), tenant rights (LAU) and active programs with deadlines. Full RAG pipeline over official sources: document ingestion and chunking, embeddings with semantic search and reranking, and GPT-4 generation that cites sources and reports a confidence level. Fastify + TypeScript backend and React 19 + Vite frontend with a custom design system. Deployed in production on Railway.",
+        "description": "RAG chatbot that helps young people aged 18-35 in Catalonia find housing: available aid (Bono Alquiler Joven, regional and municipal grants), tenant rights (LAU) and active programs with deadlines. Full RAG pipeline over official sources: document ingestion and chunking, embeddings with semantic search and reranking, and GPT-4 generation that cites sources and reports a confidence level. Fastify + TypeScript backend and React 19 + Vite frontend with a custom design system. Public repository; demo available on request.",
         "tech": [
           "TypeScript",
           "Node.js",
@@ -795,8 +927,25 @@
           "Railway"
         ],
         "links": {
-          "github": "https://github.com/GMNAPI/llarjove",
-          "demo": "https://llarjove-production.up.railway.app/"
+          "github": "https://github.com/GMNAPI/llarjove"
+        },
+        "categoryId": "ia-chatbots"
+      },
+      {
+        "id": "legalbot-rag",
+        "title": "LegalBot RAG — Spanish real-estate law assistant with mandatory citations",
+        "description": "RAG system that answers questions about Spanish real-estate law (tenancy law LAU and the Horizontal Property Act) always citing the source article and law. Semantic chunking by article instead of by tokens to preserve legal structure, OpenAI embeddings with Chroma search and reranking, GPT-4 generation and a post-check that every citation exists in the retrieved context. When a question falls outside the corpus it says it has no information instead of making things up. Fastify + TypeScript API with a public repository.",
+        "tech": [
+          "TypeScript",
+          "Node.js",
+          "Fastify",
+          "RAG",
+          "OpenAI GPT-4",
+          "OpenAI Embeddings",
+          "ChromaDB"
+        ],
+        "links": {
+          "github": "https://github.com/GMNAPI/legalbot-rag"
         },
         "categoryId": "ia-chatbots"
       },

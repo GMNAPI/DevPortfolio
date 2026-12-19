@@ -1,32 +1,35 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+
+import { routing } from '@/i18n/routing';
+import { PROJECT_SLUGS } from '@/shared/constants/project-slugs';
+import { SITE_URL, localizedPath } from '@/shared/constants/site';
+
+type Entry = MetadataRoute.Sitemap[number];
+
+function entriesFor(
+  path: string,
+  changeFrequency: Entry['changeFrequency'],
+  priority: number
+): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(
+    routing.locales.map((locale) => [
+      locale,
+      `${SITE_URL}${localizedPath(locale, path, routing.defaultLocale)}`,
+    ])
+  );
+
+  return routing.locales.map((locale) => ({
+    url: languages[locale],
+    lastModified: new Date(),
+    changeFrequency,
+    priority,
+    alternates: { languages },
+  }));
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://devportfolio.dev';
-
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}#about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}#projects`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}#contact`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
+    ...entriesFor('/', 'monthly', 1),
+    ...PROJECT_SLUGS.flatMap((slug) => entriesFor(`/projects/${slug}`, 'monthly', 0.8)),
   ];
 }

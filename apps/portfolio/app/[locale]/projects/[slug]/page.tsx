@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
@@ -7,7 +7,9 @@ import {
   getProjectDetail,
   type ProjectDetailContent,
 } from '@/features/projects/utils/projectDetail';
+import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { personalInfo } from '@/shared/constants/personal';
 import { PROJECT_SLUGS } from '@/shared/constants/project-slugs';
 
 interface ProjectDetailPageProps {
@@ -28,12 +30,45 @@ export async function generateStaticParams() {
   return params;
 }
 
-export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
-  const { slug } = await params;
-  const t = await getTranslations('projects');
+async function findProject(locale: string, slug: string) {
+  const t = await getTranslations({ locale, namespace: 'projects' });
   const projectsData = t.raw('items') as ProjectData[];
-
   const projectData = projectsData.find((project) => (project.detailSlug ?? project.id) === slug);
+  return { t, projectData };
+}
+
+export async function generateMetadata({ params }: ProjectDetailPageProps): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const { projectData } = await findProject(locale, slug);
+
+  if (!projectData) {
+    return {};
+  }
+
+  const path = `/projects/${slug}`;
+  const canonical = locale === routing.defaultLocale ? path : `/${locale}${path}`;
+
+  return {
+    title: projectData.title,
+    description: projectData.description,
+    alternates: {
+      canonical,
+      languages: Object.fromEntries(
+        routing.locales.map((l) => [l, l === routing.defaultLocale ? path : `/${l}${path}`])
+      ),
+    },
+    openGraph: {
+      type: 'article',
+      url: canonical,
+      title: projectData.title,
+      description: projectData.description,
+    },
+  };
+}
+
+export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
+  const { slug, locale } = await params;
+  const { t, projectData } = await findProject(locale, slug);
 
   if (!projectData) {
     notFound();
@@ -50,12 +85,12 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           href="/"
           className="inline-flex items-center gap-2 text-sm font-medium text-foreground-secondary hover:text-accent"
         >
-          ← Volver al portfolio
+          {t('detailPage.back')}
         </Link>
 
         <header className="space-y-4">
           <p className="text-sm uppercase tracking-[0.3em] text-accent/80">
-            {detail ? project.categoryId.replace(/-/g, ' ') : 'Detalle en preparación'}
+            {detail ? project.categoryId.replace(/-/g, ' ') : t('detailPage.preparingLabel')}
           </p>
           <h1 className="text-4xl font-bold text-foreground">{project.title}</h1>
           <p className="text-lg text-foreground-secondary">{project.description}</p>
@@ -101,11 +136,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           </>
         ) : (
           <article className="space-y-6 rounded-xl border border-border bg-background-secondary/40 p-6 shadow-sm">
-            <p className="text-sm text-foreground-secondary">
-              Estamos preparando una ficha completa con arquitectura, capturas y métricas clave de
-              este proyecto. Mientras tanto, puedes solicitar una demo privada o más información
-              directa.
-            </p>
+            <p className="text-sm text-foreground-secondary">{t('detailPage.preparingText')}</p>
             <div className="flex flex-wrap gap-3 text-sm text-foreground-secondary/90">
               <span className="rounded-full border border-border bg-background px-3 py-1 font-mono text-xs uppercase tracking-wide">
                 {project.categoryId.replace(/-/g, ' ')}
@@ -124,20 +155,22 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
         <div className="space-y-3 rounded-xl border border-accent/40 bg-accent/5 p-6 text-sm text-foreground-secondary">
           <p className="flex items-center gap-2 font-medium text-accent">
-            <span aria-hidden="true">🔒</span>
-            Acceso con invitación
+            <span aria-hidden="true">{project.links.github ? '</>' : '🔒'}</span>
+            {project.links.github ? t('detailPage.sourceTitle') : t('detailPage.privateTitle')}
           </p>
           <p>
-            Este repositorio es privado. Solicita acceso enviando un mensaje a través de{' '}
-            <Link
-              href={project.links.github ?? '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline-offset-2 hover:underline"
-            >
-              GitHub
-            </Link>{' '}
-            o contactando desde el portfolio.
+            {t.rich(project.links.github ? 'detailPage.sourceText' : 'detailPage.privateText', {
+              link: (chunks) => (
+                <a
+                  href={project.links.github ?? personalInfo.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline-offset-2 hover:underline"
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
           </p>
         </div>
       </div>

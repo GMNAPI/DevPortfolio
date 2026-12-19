@@ -102,7 +102,7 @@ export function SkillCard({ category, onOpen }: SkillCardProps) {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-accent font-mono text-right shrink-0">Ver detalles →</p>
+        <p className="text-xs text-accent font-mono text-right shrink-0">{t('viewDetails')}</p>
       </div>
     </m.article>
   );

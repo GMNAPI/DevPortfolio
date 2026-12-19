@@ -31,7 +31,7 @@ describe('About Section', () => {
       renderAbout();
       expect(screen.getByRole('heading', { name: /actividad reciente/i })).toBeInTheDocument();
       expect(
-        screen.getByText((content) => content.replace(/\D/g, '').includes('1706'))
+        screen.getByText((content) => content.replace(/\D/g, '').includes('3806'))
       ).toBeInTheDocument();
     });
 
@@ -119,7 +119,7 @@ describe('About Section', () => {
 
       // Stats should have formatted numbers (Spanish locale uses dots for thousands)
       const statsWithNumbers = screen.getByText((content) =>
-        content.replace(/\D/g, '').includes('1706')
+        content.replace(/\D/g, '').includes('3806')
       );
       expect(statsWithNumbers).toBeInTheDocument();
     });
@@ -134,8 +134,8 @@ describe('About Section', () => {
       const enStats = enContainer.textContent || '';
 
       // Both should render the stats numbers (checking for unformatted numbers as fallback)
-      expect(esStats).toMatch(/1\.?706|1,?706/); // Spanish/English number formatting
-      expect(enStats).toMatch(/1\.?706|1,?706/);
+      expect(esStats).toMatch(/3\.?806|3,?806/); // Spanish/English number formatting
+      expect(enStats).toMatch(/3\.?806|3,?806/);
     });
 
     it('should render account created date with locale formatting', () => {

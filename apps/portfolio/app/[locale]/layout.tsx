@@ -9,6 +9,7 @@ import { Navigation } from '@/shared/components/layout/Navigation';
 import { Footer } from '@/shared/components/layout/Footer';
 import { personalInfo } from '@/shared/constants/personal';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/shared/constants/site';
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
@@ -16,16 +17,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-// TODO: Update with real domain when available
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://angelhidalgo.dev';
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations('metadata');
+  const t = await getTranslations({ locale, namespace: 'metadata' });
 
   const ogLocaleMap: Record<string, string> = {
     es: 'es_ES',
@@ -33,14 +31,8 @@ export async function generateMetadata({
   };
 
   const canonicalUrl = locale === 'es' ? '/' : `/${locale}`;
-  const title = t('title', {
-    name: personalInfo.name,
-    tagline: personalInfo.tagline,
-  });
+  const title = t('title', { name: personalInfo.name });
   const description = t('description');
-  const ogImageAlt = t('ogImageAlt', {
-    name: personalInfo.name,
-  });
   const keywords = t.raw('keywords') as string[];
 
   return {
@@ -69,24 +61,15 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       locale: ogLocaleMap[locale] || 'es_ES',
-      url: SITE_URL,
+      url: canonicalUrl,
       title,
       description,
       siteName: personalInfo.name,
-      images: [
-        {
-          url: '/og-image.jpg', // TODO: Create OG image with personal branding
-          width: 1200,
-          height: 630,
-          alt: ogImageAlt,
-        },
-      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/og-image.jpg'],
       creator: personalInfo.social.twitter
         ? `@${new URL(personalInfo.social.twitter).pathname.slice(1)}`
         : undefined,

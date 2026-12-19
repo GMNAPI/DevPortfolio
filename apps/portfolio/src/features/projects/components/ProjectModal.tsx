@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { Link } from '@/i18n/navigation';
 import { Modal } from '@/shared/components/ui/Modal';
 import { cn } from '@/shared/utils/cn';
 import type { Project } from '@/core/entities/Project';
@@ -109,26 +109,28 @@ export function ProjectModal({ project, categoryName, onClose }: ProjectModalPro
           {t('labels.detail')} →
         </Link>
 
-        {/* Private notice */}
-        <p className="flex flex-wrap items-center gap-1 text-xs text-foreground-secondary/80">
-          <span aria-hidden="true">🔒</span>
-          <span>
-            {t.rich('privateNotice.text', {
-              linkLabel: t('privateNotice.linkLabel'),
-              link: (chunks) => (
-                <a
-                  href={personalInfo.social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-accent underline-offset-2 hover:underline"
-                >
-                  {chunks}
-                </a>
-              ),
-            })}
-          </span>
-        </p>
+        {/* Private notice: only when there is no public repository */}
+        {!project.links.github && (
+          <p className="flex flex-wrap items-center gap-1 text-xs text-foreground-secondary/80">
+            <span aria-hidden="true">🔒</span>
+            <span>
+              {t.rich('privateNotice.text', {
+                linkLabel: t('privateNotice.linkLabel'),
+                link: (chunks) => (
+                  <a
+                    href={personalInfo.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-accent underline-offset-2 hover:underline"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </span>
+          </p>
+        )}
       </div>
     </Modal>
   );

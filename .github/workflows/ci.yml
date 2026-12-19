@@ -137,7 +137,7 @@ jobs:
       - name: Build Next.js application
         run: pnpm --filter portfolio run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://angelhidalgo.dev
+          NEXT_PUBLIC_SITE_URL: https://desenvolupadormaster.vercel.app
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -177,7 +177,7 @@ jobs:
       - name: Build for Lighthouse
         run: pnpm --filter portfolio run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://angelhidalgo.dev
+          NEXT_PUBLIC_SITE_URL: https://desenvolupadormaster.vercel.app
 
       - name: Install wait-on
         run: npm install -g wait-on

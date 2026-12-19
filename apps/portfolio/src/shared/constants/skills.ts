@@ -23,6 +23,5 @@ export interface SkillSummary {
   }[];
   contributionsLastYear: number;
   activeRepositories: number;
-  repositoriesWithStars: number;
   accountCreatedAt: string;
 }
